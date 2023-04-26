@@ -1,0 +1,185 @@
+Sign up at https://www.oracle.com/cloud/free/
+
+## Create a compute instance
+
+Open the navigation menu and click **Compute**, then click **Instances**.
+
+Click **Create instance**.
+
+In the **Image and shape** box, click **Edit**.
+
+Click **Change image** and select **Ubuntu / Canonical Ubuntu 22.04**.
+
+In the **Add SSH keys** box, click **Download the private key**.
+
+Click **Create**.
+
+## Add ingress rules
+
+Open the navigation menu and click **Networking**, then click **Virtual Cloud Networks**.
+
+Select the VCN you created with your compute instance.
+
+With your new VCN displayed, click `<your-subnet-name>` subnet link.
+
+Click the **Default Security List** link.
+
+Click **Add Ingress Rules**.
+
+Fill in the ingress rules as follows:
+
+```
+Stateless: Checked
+Source Type: CIDR
+Source CIDR: 0.0.0.0/0
+IP Protocol: TCP
+Source port range: (leave-blank)
+Destination Port Range: 80
+```
+
+Click **+ Another Ingress Rule**.
+
+```
+Stateless: Checked
+Source Type: CIDR
+Source CIDR: 0.0.0.0/0
+IP Protocol: TCP
+Source port range: (leave-blank)
+Destination Port Range: 443
+```
+
+Click **+ Another Ingress Rule**.
+
+```
+Stateless: Checked
+Source Type: CIDR
+Source CIDR: 0.0.0.0/0
+IP Protocol: TCP
+Source port range: (leave-blank)
+Destination Port Range: 3025
+```
+
+Click **+ Another Ingress Rule**.
+
+```
+Stateless: Checked
+Source Type: CIDR
+Source CIDR: 0.0.0.0/0
+IP Protocol: UDP
+Source port range: (leave-blank)
+Destination Port Range: 3024
+```
+
+Click **+ Another Ingress Rule**.
+
+```
+Stateless: Checked
+Source Type: CIDR
+Source CIDR: 0.0.0.0/0
+IP Protocol: UDP
+Source port range: (leave-blank)
+Destination Port Range: 53
+```
+
+Click **Add Ingress Rules**.
+
+## Connect to server
+
+Download and install [PuTTY](https://www.putty.org/).
+
+Open **PuTTYgen** and load the private key.
+
+Type and confirm the (new) passphrase.
+
+Save the private key.
+
+Open **Pageant**, add the private key and type the passphrase.
+
+Open **PuTTY** and type the public IP address.
+
+Under **Connection / Data**, type `ubuntu` in **Auto-login username**.
+
+Back to **Session**, type a name in **Saved Sessions** and click **Save**.
+
+Double click the saved session to connect.
+
+## Update firewall rules
+
+```
+sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
+sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
+sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 3025 -j ACCEPT
+sudo iptables -I INPUT 6 -m state --state NEW -p udp --dport 3024 -j ACCEPT
+sudo iptables -I INPUT 6 -m state --state NEW -p udp --dport 53 -j ACCEPT
+sudo netfilter-persistent save
+```
+
+## Install zoffline
+
+Replace `xxx.xxx.xxx.xxx` by the public IP address.
+```
+sudo apt update
+sudo apt install python3-pip
+git clone https://github.com/oldnapalm/zwift-offline.git
+cd zwift-offline
+sudo pip3 install -r requirements.txt
+cd storage
+touch multiplayer.txt
+touch fake-dns.txt
+echo xxx.xxx.xxx.xxx > server-ip.txt
+```
+
+## Free up port 53
+
+`sudo nano /etc/systemd/resolved.conf`
+
+Change the line `#DNS=` to `DNS=8.8.8.8` (make sure to delete the #)
+
+Change the line `#DNSStubListener=yes` to `DNSStubListener=no` (make sure to delete the #)
+
+Press **Ctrl + X**, then **Y** and **Enter**.
+
+`sudo ln -sf /run/systemd/resolve/resolv.conf /etc/resolv.conf`
+
+## Add swap space
+
+```
+sudo fallocate -l 2G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+sudo cp /etc/fstab /etc/fstab.bak
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+```
+
+## Restart the server
+
+`sudo reboot`
+
+## Add zoffline as system service
+
+```
+sudo cp zwift-offline/scripts/services/zoffline.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable zoffline.service
+sudo systemctl start zoffline.service
+```
+
+## Cache game assets (optional)
+
+`python3 zwift-offline/scripts/get_gameassets.py`
+
+## Update zoffline (when the repo is updated)
+
+```
+cd zwift-offline
+git pull
+sudo systemctl restart zoffline.service
+```
+
+## Delete old game assets and cache new ones
+
+```
+sudo rm -r zwift-offline/cdn/gameassets/Zwift_Updates_Root/Zwift_1.0.*
+python3 zwift-offline/scripts/get_gameassets.py
+```
