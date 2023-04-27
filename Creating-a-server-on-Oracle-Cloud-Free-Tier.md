@@ -20,7 +20,7 @@ Open the navigation menu and click **Networking**, then click **Virtual Cloud Ne
 
 Select the VCN you created with your compute instance.
 
-With your new VCN displayed, click `<your-subnet-name>` subnet link.
+With your VCN displayed, click the link with your subnet name.
 
 Click the **Default Security List** link.
 
@@ -128,18 +128,24 @@ touch multiplayer.txt
 touch fake-dns.txt
 echo xxx.xxx.xxx.xxx > server-ip.txt
 ```
+If you want Garmin upload support:
+```
+sudo pip3 install git+https://github.com/oldnapalm/garmin-uploader.git
+```
 
 ## Free up port 53
 
-`sudo nano /etc/systemd/resolved.conf`
-
+```
+sudo nano /etc/systemd/resolved.conf
+```
 Change the line `#DNS=` to `DNS=8.8.8.8` (make sure to delete the `#`).
 
 Change the line `#DNSStubListener=yes` to `DNSStubListener=no` (make sure to delete the `#`).
 
 Press **Ctrl + X**, then **Y** and **Enter**.
-
-`sudo ln -sf /run/systemd/resolve/resolv.conf /etc/resolv.conf`
+```
+sudo ln -sf /run/systemd/resolve/resolv.conf /etc/resolv.conf
+```
 
 ## Add swap space
 
@@ -154,7 +160,9 @@ echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 
 ## Restart the server
 
-`sudo reboot`
+```
+sudo reboot
+```
 
 ## Add zoffline as system service
 
@@ -167,7 +175,9 @@ sudo systemctl start zoffline.service
 
 ## Cache game assets (optional)
 
-`python3 zwift-offline/scripts/get_gameassets.py`
+```
+python3 zwift-offline/scripts/get_gameassets.py
+```
 
 ## Update zoffline (when the repo is updated)
 
@@ -182,7 +192,7 @@ rm -r cdn/gameassets/Zwift_Updates_Root/Zwift_1.0.*
 python3 scripts/get_gameassets.py
 ```
 
-## Copy files to/from server
+## Copy files from/to server
 
 Download and install [WinSCP](https://winscp.net/).
 
@@ -195,3 +205,22 @@ Type the public IP address in **Host name**.
 Type `ubuntu` in **User name** and leave **Password** blank (it will use private key from Pageant).
 
 Click **Save** and **Login**.
+
+## Set account as administrator (optional)
+```
+sudo systemctl stop zoffline.service
+```
+Using **WinSCP** download the file **zwift-offline.db** from the **storage** folder.
+
+Download and install [DB Browser for SQLite](https://sqlitebrowser.org/).
+
+Open **zwift-offline.db** in **DB Browser**.
+
+Click **Browse Data** and select the **user** table.
+
+Change the column `is_admin` for your user to `1` and click **Write Changes**.
+
+Upload the modified **zwift-offline.db** replacing the original.
+```
+sudo systemctl start zoffline.service
+```
