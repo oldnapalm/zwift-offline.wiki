@@ -95,7 +95,7 @@ Save the private key.
 
 Open **Pageant**, add the private key and type the passphrase.
 
-Open **PuTTY** and type the public IP address.
+Open **PuTTY** and type the public IP address in **Host Name**.
 
 Under **Connection / Data**, type `ubuntu` in **Auto-login username**.
 
@@ -133,9 +133,9 @@ echo xxx.xxx.xxx.xxx > server-ip.txt
 
 `sudo nano /etc/systemd/resolved.conf`
 
-Change the line `#DNS=` to `DNS=8.8.8.8` (make sure to delete the #)
+Change the line `#DNS=` to `DNS=8.8.8.8` (make sure to delete the `#`).
 
-Change the line `#DNSStubListener=yes` to `DNSStubListener=no` (make sure to delete the #)
+Change the line `#DNSStubListener=yes` to `DNSStubListener=no` (make sure to delete the `#`).
 
 Press **Ctrl + X**, then **Y** and **Enter**.
 
@@ -176,10 +176,22 @@ cd zwift-offline
 git pull
 sudo systemctl restart zoffline.service
 ```
-
-## Delete old game assets and cache new ones
-
+If Zwift was updated and you have cached game assets:
 ```
-sudo rm -r zwift-offline/cdn/gameassets/Zwift_Updates_Root/Zwift_1.0.*
-python3 zwift-offline/scripts/get_gameassets.py
+rm -r cdn/gameassets/Zwift_Updates_Root/Zwift_1.0.*
+python3 scripts/get_gameassets.py
 ```
+
+## Copy files to/from server
+
+Download and install [WinSCP](https://winscp.net/).
+
+Click **New Site**.
+
+Select **SCP** in **File protocol**.
+
+Type the public IP address in **Host name**.
+
+Type `ubuntu` in **User name** and leave **Password** blank (it will use private key from Pageant).
+
+Click **Save** and **Login**.
