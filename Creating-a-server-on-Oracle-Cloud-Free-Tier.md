@@ -119,18 +119,18 @@ sudo netfilter-persistent save
 Replace `xxx.xxx.xxx.xxx` by the public IP address.
 ```
 sudo apt update
-sudo apt install python3-pip
+sudo apt install python3-pip python3-venv
+python3 -m venv zoffline
 git clone https://github.com/oldnapalm/zwift-offline.git
+source zoffline/bin/activate
 cd zwift-offline
-sudo pip3 install -r requirements.txt
+pip3 install -r requirements.txt
+pip3 install git+https://github.com/oldnapalm/garmin-uploader.git
+deactivate
 cd storage
 touch multiplayer.txt
 touch fake-dns.txt
 echo xxx.xxx.xxx.xxx > server-ip.txt
-```
-If you want Garmin upload support:
-```
-sudo pip3 install git+https://github.com/oldnapalm/garmin-uploader.git
 ```
 
 ## Free up port 53
