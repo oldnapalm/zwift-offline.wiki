@@ -125,7 +125,7 @@ git clone https://github.com/oldnapalm/zwift-offline.git
 source zoffline/bin/activate
 cd zwift-offline
 pip3 install -r requirements.txt
-pip3 install git+https://github.com/oldnapalm/garmin-uploader.git
+pip3 install garth
 deactivate
 cd storage
 touch multiplayer.txt
