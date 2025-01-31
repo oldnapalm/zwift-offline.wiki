@@ -176,6 +176,7 @@ sudo systemctl start zoffline.service
 ## Cache game assets (optional)
 
 ```
+touch zwift-offline/storage/disable_proxy.txt
 python3 zwift-offline/scripts/get_gameassets.py
 ```
 
