@@ -173,6 +173,18 @@ sudo systemctl enable zoffline.service
 sudo systemctl start zoffline.service
 ```
 
+## Put zoffline behind Apache reverse proxy (optional)
+
+See [gevent/gevent#649](https://github.com/gevent/gevent/issues/649)
+```
+sudo apt install apache2
+sudo a2enmod headers proxy proxy_http ssl
+sudo cp zwift-offline/scripts/apache/000-default.conf /etc/apache2/sites-available
+sudo service apache2 restart
+echo -e "8080\n4443" > zwift-offline/storage/ports.txt
+sudo systemctl restart zoffline.service
+```
+
 ## Cache game assets (optional)
 
 ```
@@ -208,6 +220,7 @@ Type `ubuntu` in **User name** and leave **Password** blank (it will use private
 Click **Save** and **Login**.
 
 ## Set account as administrator (optional)
+
 ```
 sudo systemctl stop zoffline.service
 ```
