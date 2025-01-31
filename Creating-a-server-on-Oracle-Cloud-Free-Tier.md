@@ -177,12 +177,12 @@ sudo systemctl start zoffline.service
 
 See [gevent/gevent#649](https://github.com/gevent/gevent/issues/649)
 ```
+echo -e "8080\n4443" > zwift-offline/storage/ports.txt
+sudo systemctl restart zoffline.service
 sudo apt install apache2
 sudo a2enmod headers proxy proxy_http ssl
 sudo cp zwift-offline/scripts/apache/000-default.conf /etc/apache2/sites-available
 sudo service apache2 restart
-echo -e "8080\n4443" > zwift-offline/storage/ports.txt
-sudo systemctl restart zoffline.service
 ```
 
 ## Cache game assets (optional)
